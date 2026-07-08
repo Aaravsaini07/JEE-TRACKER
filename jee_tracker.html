@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JEE Advanced Tracker Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cyberblack: '#0a0a0a',
+                        cybercard: 'rgba(18, 18, 18, 0.85)',
+                        neonred: '#ff1e1e',
+                        neonyellow: '#facc15',
+                    },
+                    boxShadow: {
+                        neonglow: '0 0 15px rgba(255, 30, 30, 0.25)',
+                        cardglow: '0 0 20px rgba(255, 30, 30, 0.15), inset 0 0 15px rgba(255, 30, 30, 0.05)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #0a0a0a; color: #facc15; }
+        .neon-border { border: 1px solid rgba(255, 30, 30, 0.4); }
+        .neon-border:focus-within { border-color: #ff1e1e; box-shadow: 0 0 10px rgba(255, 30, 30, 0.4); }
+        input { background-color: rgba(30, 30, 30, 0.6); color: #facc15; outline: none; transition: all 0.2s ease; }
+        
+        /* Table styles match the aesthetic */
+        th { color: #ff1e1e; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 2px solid rgba(255, 30, 30, 0.2); }
+        td { border-bottom: 1px solid rgba(255, 30, 30, 0.1); font-size: 0.875rem; }
+        
+        /* Custom scrollbar for subtle view */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #0a0a0a; }
+        ::-webkit-scrollbar-thumb { background: rgba(255, 30, 30, 0.3); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #ff1e1e; }
+    </style>
+</head>
+<body class="p-4 md:p-8 min-h-screen font-sans antialiased">
+
+    <header class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center mb-10 pb-6 border-b border-red-900/40">
+        <div>
+            <h1 class="text-3xl font-black text-neonred tracking-widest uppercase filter drop-shadow-[0_0_8px_rgba(255,30,30,0.5)]">JEE ANALYTICS</h1>
+            <p class="text-xs text-gray-400 mt-1 uppercase tracking-wider">Performance Vector Engine</p>
+        </div>
+        <div class="flex gap-2 mt-4 md:mt-0 bg-black/50 p-1.5 rounded-lg border border-red-900/30">
+            <button onclick="switchTab('chapter')" id="tab-chapter" class="px-4 py-2 text-xs font-bold uppercase rounded transition bg-neonred text-black shadow-neonglow">Chapter Wise</button>
+            <button onclick="switchTab('minor')" id="tab-minor" class="px-4 py-2 text-xs font-bold uppercase rounded transition text-gray-400 hover:text-neonred">Minor Test</button>
+            <button onclick="switchTab('major')" id="tab-major" class="px-4 py-2 text-xs font-bold uppercase rounded transition text-gray-400 hover:text-neonred">Major Test</button>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto">
+        
+        <div id="sec-chapter" class="tab-content grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div class="bg-cybercard p-6 rounded-xl border neon-border shadow-cardglow backdrop-blur-md h-fit">
+                <h2 class="text-sm font-black uppercase text-neonred tracking-wider mb-5 border-b border-red-900/30 pb-2">Log Chapter Vector</h2>
+                <form id="form-chapter" onsubmit="addData(event, 'chapter')" class="space-y-4">
+                    <div>
+                        <label class="block text-xs uppercase font-bold tracking-wider mb-1.5 text-gray-400">Chapter Title</label>
+                        <input type="text" id="chap-name" placeholder="e.g., Electrostatics" required class="w-full p-2.5 rounded-lg border border-red-900/40 focus:border-neonred">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs uppercase font-bold tracking-wider mb-1.5 text-gray-400">Marks Secured</label>
+                            <input type="number" id="chap-marks" required class="w-full p-2.5 rounded-lg border border-red-900/40 focus:border-neonred">
+                        </div>
+                        <div>
+                            <label class="block text-xs uppercase font-bold tracking-wider mb-1.5 text-gray-400">Total Marks</label>
+                            <input type="number" id="chap-total" required class="w-full p-2.5 rounded-lg border border-red-900/40 focus:border-neonred">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs uppercase font-bold tracking-wider mb-1.5 text-green-500">Correct Qs</label>
+                            <input type="number" id="chap-correct" required class="w-full p-2.5 rounded-lg border-red-900/40 focus:border-neonred">
+                        </div>
+                        <div>
+                            <label class="block text-xs uppercase font-bold tracking-wider mb-1.5 text-red-500">Incorrect Qs</label>
+                            <input type="number" id="chap-incorrect" required class="w-full p-2.5 rounded-lg border-red-900/40 focus:border-neonred">
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full bg-neonred text-black font-black text-xs py-3 px-4 rounded-lg shadow-neonglow hover:bg-red-600 transition uppercase tracking-widest mt-2">+ Save Matrix Data</button>
+                </form>
+            </div>
+            <div class="lg:col-span-2 space-y-6">
+                <div class="bg-cybercard p-5 rounded-xl border neon-border shadow-cardglow backdrop-blur-md">
+                    <h3 class="text-xs font-black uppercase tracking-wider text-neonred mb-4">Chapter Specific Metrics</h3>
+                    <div id="chapter-graphs-container" class="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-[350px] overflow-y-auto pr-1"></div>
+                </div>
+                <div class="bg-cybercard p-5 rounded-xl border neon-border shadow-cardglow backdrop-blur-md overflow-x-auto">
+                    <h3 class="text-xs font-black uppercase tracking-wider text-neonred mb-3">Verification History Log</h3>
+                    <table class="w-full">
+                        <thead>
+                            <tr><th class="p-2">Date</th><th class="p-2">Chapter</th><th class="p-2">Score</th><th class="p-2">Efficiency</th><th class="p-2 text-green-500">C</th><th class="p-2 text-red-500">I</th><th class="p-2">Action</th></tr>
+                        </thead>
+                        <tbody id="table-chapter-body" class="text-center"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="sec-minor" class="tab-content grid grid-cols-1 lg:grid-cols-3 gap-8 hidden">
+            <div class="bg-cybercard p-6 rounded-xl border neon-border shadow-cardglow backdrop-blur-md h-fit">
+                <h2 class="text-sm font-black uppercase text-neonred tracking-wider mb-5 border-b border-red-900/30 pb-2">Log Multi-Chapter Phase</h2>
+                <form id="form-minor" onsubmit="addData(event, 'minor')" class="space-y-4">
+                    <div>
+                        <label class="block text-xs uppercase font-bold tracking-wider mb-1.5 text-gray-400">Chapters Aggregation</label>
+                        <input type="text" id="minor-name" placeholder="e.g., NLM, Friction, WPE" required class="w-full p-2.5 rounded-lg border border-red-900/40 focus:border-neonred">
+                    </div>
+                    <div>
+                        <label class="block text-xs uppercase font-bold tracking-wider mb-1.5 text-gray-400">Marks Scaled (Max 300)</label>
+                        <input type="number" id="minor-marks" max="300" required class="w-full p-2.5 rounded-lg border border-red-900/40 focus:border-neonred">
+                    </div>
+                    <button type="submit" class="w-full bg-neonred text-black font-black text-xs py-3 px-4 rounded-lg shadow-neonglow hover:bg-red-600 transition uppercase tracking-widest">+ Compile Dataset</button>
+                </form>
+            </div>
+            <div class="lg:col-span-2 space-y-6">
+                <div class="bg-cybercard p-5 rounded-xl border neon-border shadow-cardglow backdrop-blur-md">
+                    <h3 class="text-xs font-black uppercase tracking-wider text-neonred mb-2">Phase Vector Projection</h3>
+                    <div style="position: relative; height:240px; width:100%"><canvas id="chart-minor"></canvas></div>
+                </div>
+                <div class="bg-cybercard p-5 rounded-xl border neon-border shadow-cardglow backdrop-blur-md overflow-x-auto">
+                    <table class="w-full">
+                        <thead><tr><th class="p-2">Date</th><th class="p-2">Syllabus Scope</th><th class="p-2">Marks (300)</th><th class="p-2">Action</th></tr></thead>
+                        <tbody id="table-minor-body" class="text-center"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="sec-major" class="tab-content grid grid-cols-1 lg:grid-cols-3 gap-8 hidden">
+            <div class="bg-cybercard p-6 rounded-xl border neon-border shadow-cardglow backdrop-blur-md h-fit">
+                <h2 class="text-sm font-black uppercase text-neonred tracking-wider mb-5 border-b border-red-900/30 pb-2">Log Full Spectrum Matrix</h2>
+                <form id="form-major" onsubmit="addData(event, 'major')" class="space-y-4">
+                    <div>
+                        <label class="block text-xs uppercase font-bold tracking-wider mb-1.5 text-gray-400">Total Scale Score (Max 300)</label>
+                        <input type="number" id="major-marks" max="300" required class="w-full p-2.5 rounded-lg border border-red-900/40 focus:border-neonred">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs uppercase font-bold tracking-wider mb-1.5 text-green-500">Correct Qs</label>
+                            <input type="number" id="major-correct" required class="w-full p-2.5 rounded-lg border-red-900/40 focus:border-neonred">
+                        </div>
+                        <div>
+                            <label class="block text-xs uppercase font-bold tracking-wider mb-1.5 text-red-500">Incorrect Qs</label>
+                            <input type="number" id="major-incorrect" required class="w-full p-2.5 rounded-lg border-red-900/40 focus:border-neonred">
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full bg-neonred text-black font-black text-xs py-3 px-4 rounded-lg shadow-neonglow hover:bg-red-600 transition uppercase tracking-widest">+ Save Final Record</button>
+                </form>
+            </div>
+            <div class="lg:col-span-2 space-y-6">
+                <div class="bg-cybercard p-5 rounded-xl border neon-border shadow-cardglow backdrop-blur-md">
+                    <h3 class="text-xs font-black uppercase tracking-wider text-neonred mb-2">Macro Syllabus Calibration</h3>
+                    <div style="position: relative; height:240px; width:100%"><canvas id="chart-major"></canvas></div>
+                </div>
+                <div class="bg-cybercard p-5 rounded-xl border neon-border shadow-cardglow backdrop-blur-md overflow-x-auto">
+                    <table class="w-full">
+                        <thead><tr><th class="p-2">Date</th><th class="p-2">Simulation Test</th><th class="p-2">Marks (300)</th><th class="p-2 text-green-500">C</th><th class="p-2 text-red-500">I</th><th class="p-2">Action</th></tr></thead>
+                        <tbody id="table-major-body" class="text-center"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Separate localstorage key protects data from conflicts with main code setup
+        let store = JSON.parse(localStorage.getItem('jeeNeonTrackerData')) || { chapter: [], minor: [], major: [] };
+        let minorChart = null;
+        let majorChart = null;
+
+        document.addEventListener("DOMContentLoaded", () => { refreshUI(); });
+        function save() { localStorage.setItem('jeeNeonTrackerData', JSON.stringify(store)); }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`sec-${tab}`).classList.remove('hidden');
+            document.querySelectorAll('[id^="tab-"]').forEach(el => {
+                el.className = "px-4 py-2 text-xs font-bold uppercase rounded transition text-gray-400 hover:text-neonred";
+            });
+            document.getElementById(`tab-${tab}`).className = "px-4 py-2 text-xs font-bold uppercase rounded transition bg-neonred text-black shadow-neonglow";
+        }
+
+        function refreshUI() {
+            renderTables();
+            renderChapterGraphs();
+            renderGlobalCharts();
+        }
+
+        function addData(event, type) {
+            event.preventDefault();
+            const dateStr = new Date().toLocaleDateString('en-IN', {day: 'numeric', month: 'short'});
+
+            if (type === 'chapter') {
+                store.chapter.push({
+                    date: dateStr,
+                    name: document.getElementById('chap-name').value.trim(),
+                    marks: parseFloat(document.getElementById('chap-marks').value),
+                    total: parseFloat(document.getElementById('chap-total').value),
+                    correct: document.getElementById('chap-correct').value,
+                    incorrect: document.getElementById('chap-incorrect').value
+                });
+                document.getElementById('form-chapter').reset();
+            } else if (type === 'minor') {
+                store.minor.push({
+                    date: dateStr,
+                    name: document.getElementById('minor-name').value.trim(),
+                    marks: parseInt(document.getElementById('minor-marks').value)
+                });
+                document.getElementById('form-minor').reset();
+            } else if (type === 'major') {
+                store.major.push({
+                    date: dateStr,
+                    marks: parseInt(document.getElementById('major-marks').value),
+                    correct: document.getElementById('major-correct').value,
+                    incorrect: document.getElementById('major-incorrect').value
+                });
+                document.getElementById('form-major').reset();
+            }
+            save();
+            refreshUI();
+        }
+
+        function renderTables() {
+            document.getElementById('table-chapter-body').innerHTML = store.chapter.map((item, idx) => `
+                <tr class="hover:bg-red-500/5 transition">
+                    <td class="p-2.5 text-gray-400">${item.date}</td><td class="p-2.5 text-white font-medium">${item.name}</td><td class="p-2.5">${item.marks}/${item.total}</td>
+                    <td class="p-2.5 text-neonred font-bold">${item.total > 0 ? ((item.marks/item.total)*100).toFixed(0) : 0}%</td>
+                    <td class="p-2.5 text-green-400 font-bold">${item.correct}</td><td class="p-2.5 text-red-500 font-bold">${item.incorrect}</td>
+                    <td class="p-2.5"><button onclick="deleteData('chapter', ${idx})" class="text-red-800 hover:text-neonred transition font-bold">✕</button></td>
+                </tr>`).join('');
+
+            document.getElementById('table-minor-body').innerHTML = store.minor.map((item, idx) => `
+                <tr class="hover:bg-red-500/5 transition">
+                    <td class="p-2.5 text-gray-400">${item.date}</td><td class="p-2.5 text-white font-medium">${item.name}</td><td class="p-2.5 text-neonred font-bold">${item.marks}</td>
+                    <td class="p-2.5"><button onclick="deleteData('minor', ${idx})" class="text-red-800 hover:text-neonred transition font-bold">✕</button></td>
+                </tr>`).join('');
+
+            document.getElementById('table-major-body').innerHTML = store.major.map((item, idx) => `
+                <tr class="hover:bg-red-500/5 transition">
+                    <td class="p-2.5 text-gray-400">${item.date}</td><td class="p-2.5 text-white font-medium">Simulation Test #${idx+1}</td><td class="p-2.5 text-neonred font-bold">${item.marks}</td>
+                    <td class="p-2.5 text-green-400 font-bold">${item.correct}</td><td class="p-2.5 text-red-500 font-bold">${item.incorrect}</td>
+                    <td class="p-2.5"><button onclick="deleteData('major', ${idx})" class="text-red-800 hover:text-neonred transition font-bold">✕</button></td>
+                </tr>`).join('');
+        }
+
+        function renderChapterGraphs() {
+            const container = document.getElementById('chapter-graphs-container');
+            container.innerHTML = '';
+            let grouped = {};
+            store.chapter.forEach(item => {
+                let key = item.name.toUpperCase();
+                if(!grouped[key]) grouped[key] = [];
+                grouped[key].push(item);
+            });
+
+            if(Object.keys(grouped).length === 0) {
+                container.innerHTML = '<p class="text-gray-500 text-xs italic p-4">No active vector projections available.</p>';
+                return;
+            }
+
+            Object.keys(grouped).forEach((key, idx) => {
+                let list = grouped[key];
+                let div = document.createElement('div');
+                div.className = "bg-black/40 p-3 rounded-lg border border-red-900/20";
+                div.innerHTML = `<h4 class="text-xs font-bold text-gray-300 uppercase mb-2 tracking-wide">${list[0].name}</h4><div style="height:120px; position:relative;"><canvas id="c-graph-${idx}"></canvas></div>`;
+                container.appendChild(div);
+
+                setTimeout(() => {
+                    let ctx = document.getElementById(`c-graph-${idx}`).getContext('2d');
+                    new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels: list.map((_, i) => `T${i+1}`),
+                            datasets: [{ data: list.map(item => ((item.marks/item.total)*100).toFixed(1)), borderColor: '#ff1e1e', borderWidth: 2, tension: 0.2, pointBackgroundColor: '#facc15', pointRadius:3 }]
+                        },
+                        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { color: 'rgba(255,30,30,0.05)' }, ticks: { color: '#888', font:{size:9} } }, y: { min: 0, max: 100, grid: { color: 'rgba(255,30,30,0.05)' }, ticks: { color: '#888', font:{size:9} } } } }
+                    });
+                }, 30);
+            });
+        }
+
+        function renderGlobalCharts() {
+            const chartOptions = {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: { 
+                    x: { grid: { color: 'rgba(255, 30, 30, 0.05)' }, ticks: { color: '#888' } }, 
+                    y: { min: 0, max: 300, grid: { color: 'rgba(255, 30, 30, 0.05)' }, ticks: { color: '#888' } } 
+                },
+                plugins: { legend: { display: false } }
+            };
+
+            if(minorChart) minorChart.destroy();
+            let ctxMinor = document.getElementById('chart-minor').getContext('2d');
+            minorChart = new Chart(ctxMinor, {
+                type: 'line',
+                data: { labels: store.minor.map((m, i) => `T${i+1}`), datasets: [{ data: store.minor.map(m => m.marks), borderColor: '#ff1e1e', borderWidth: 2.5, pointBackgroundColor: '#facc15', tension: 0.15 }] },
+                options: chartOptions
+            });
+
+            if(majorChart) majorChart.destroy();
+            let ctxMajor = document.getElementById('chart-major').getContext('2d');
+            majorChart = new Chart(ctxMajor, {
+                type: 'line',
+                data: { labels: store.major.map((m, i) => `T${i+1}`), datasets: [{ data: store.major.map(m => m.marks), borderColor: '#ff1e1e', borderWidth: 2.5, pointBackgroundColor: '#facc15', tension: 0.15 }] },
+                options: chartOptions
+            });
+        }
+
+        function deleteData(type, idx) {
+            if(confirm("Purge selected record entry?")) {
+                store[type].splice(idx, 1);
+                save();
+                refreshUI();
+            }
+        }
+    </script>
+</body>
+</html>
